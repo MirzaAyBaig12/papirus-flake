@@ -25,6 +25,13 @@
           base = pkgs.papirus-icon-theme;
           inherit papirus-src;
         };
+        # Catppuccin-mauve-matched variant; cached in CI too so configs that
+        # override `color = "magenta"` get a cache hit.
+        papirus-git-magenta = pkgs.callPackage ./packages/papirus-git.nix {
+          base = pkgs.papirus-icon-theme;
+          inherit papirus-src;
+          color = "magenta";
+        };
         default = self.packages.${system}.papirus-git;
       };
 

@@ -39,7 +39,7 @@ The usual nixpkgs `color` override still works on the replacement:
 nixpkgs.overlays = [
   inputs.papirus-flake.overlays.default
   (final: prev: {
-    papirus-icon-theme = prev.papirus-icon-theme.override { color = "violet"; };
+    papirus-icon-theme = prev.papirus-icon-theme.override { color = "magenta"; };
   })
 ];
 ```
@@ -52,3 +52,22 @@ Or use the package directly: `nix run github:MirzaAyBaig12/papirus-flake#papirus
 `papirus-folders` supports blue, grey, red, purple, green, orange, yellow,
 teal, black, white and violet. Pass one as the `color` argument to change the
 folder icons at build time.
+
+## Binary cache
+
+Every time the updater sees a new upstream `master` commit it bumps the flake
+input, builds `papirus-git` (and `papirus-git-magenta`, the Catppuccin-mauve
+match) and pushes both to the public
+[`papirus-git`](https://papirus-git.cachix.org) Cachix cache. To use it:
+
+```nix
+nix.settings = {
+  extra-substituters = [ "https://papirus-git.cachix.org" ];
+  extra-trusted-public-keys = [
+    "papirus-git.cachix.org-1:f2BFXEphzB+InihRq1UtAS2ExPvjTzQN4vGqwzQ31qQ="
+  ];
+};
+```
+
+Changing `color` to anything other than `magenta` produces a different
+derivation, so those variants won't hit this cache.
