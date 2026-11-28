@@ -6,7 +6,8 @@ release tag, packaged the same way as nixpkgs' `papirus-icon-theme` (folder
 recolouring via `papirus-folders` and generated GTK icon caches).
 
 A GitHub Action refreshes the pinned `master` snapshot every two days via
-`scripts/update.sh`, then checks the flake and builds the package.
+`scripts/update.sh`, then checks the flake, builds **every folder colour** and
+pushes them all to Cachix.
 
 ## Usage
 
@@ -24,7 +25,8 @@ A GitHub Action refreshes the pinned `master` snapshot every two days via
 ```
 
 The overlay drops in a replacement for `pkgs.papirus-icon-theme` built from
-`master` (and also exposes it as `pkgs.papirus-git`):
+`master` (also exposes it as `pkgs.papirus-git`, plus one
+`pkgs.papirus-git-<colour>` per colour below):
 
 ```nix
 { inputs, ... }:
@@ -33,32 +35,38 @@ The overlay drops in a replacement for `pkgs.papirus-icon-theme` built from
 }
 ```
 
-The usual nixpkgs `color` override still works on the replacement:
+## Choosing a folder colour
+
+Pick any colour by using the matching package, or by overriding the usual
+nixpkgs `color` argument wherever you configure the icon theme:
 
 ```nix
-nixpkgs.overlays = [
-  inputs.papirus-flake.overlays.default
-  (final: prev: {
-    papirus-icon-theme = prev.papirus-icon-theme.override { color = "magenta"; };
-  })
-];
+# Option 1: ready-made package from the overlay/flake
+gtk.iconTheme.package = pkgs.papirus-git-magenta;
+
+# Option 2: nixpkgs-style override (same derivation)
+gtk.iconTheme.package = pkgs.papirus-icon-theme.override { color = "magenta"; };
 ```
 
-Or use the package directly: `nix run github:MirzaAyBaig12/papirus-flake#papirus-git`
+Directly from the flake: `nix build github:MirzaAyBaig12/papirus-flake#papirus-git-magenta`
 (no launcher — it installs icons into `$out/share/icons`).
 
-## Other colours
+The default `papirus-git` uses Papirus's upstream blue. All 25 colours
+`papirus-folders` accepts are packaged as `papirus-git-<colour>`:
 
-`papirus-folders` supports blue, grey, red, purple, green, orange, yellow,
-teal, black, white and violet. Pass one as the `color` argument to change the
-folder icons at build time.
+`adwaita`, `black`, `blue`, `bluegrey`, `breeze`, `brown`, `carmine`, `cyan`,
+`darkcyan`, `deeporange`, `green`, `grey`, `indigo`, `magenta`, `nordic`,
+`orange`, `palebrown`, `paleorange`, `pink`, `red`, `teal`, `violet`, `white`,
+`yaru`, `yellow`.
+
+`magenta` (`#ca71df`) is the closest match to Catppuccin mauve (`#cba6f7`).
 
 ## Binary cache
 
 Every time the updater sees a new upstream `master` commit it bumps the flake
-input, builds `papirus-git` (and `papirus-git-magenta`, the Catppuccin-mauve
-match) and pushes both to the public
-[`papirus-git`](https://papirus-git.cachix.org) Cachix cache. To use it:
+input, then builds and pushes the default theme **and all 25 colour variants**
+to the public [`papirus-git`](https://papirus-git.cachix.org) Cachix cache. To
+use it:
 
 ```nix
 nix.settings = {
@@ -68,6 +76,3 @@ nix.settings = {
   ];
 };
 ```
-
-Changing `color` to anything other than `magenta` produces a different
-derivation, so those variants won't hit this cache.
