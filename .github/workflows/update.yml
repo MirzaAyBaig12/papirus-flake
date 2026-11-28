@@ -33,8 +33,9 @@ jobs:
           nix flake check --no-build
           # colors.txt is the single source of truth for all papirus-git-<colour> attrs.
           attrs=$(sed 's/^/.#papirus-git-/' colors.txt | tr '\n' ' ')
-          nix build .#papirus-git $attrs --no-link --print-out-paths \
-            | xargs -r cachix push papirus-git
+          nix build .#papirus-git $attrs --max-jobs 4 --keep-going \
+            --no-link --print-out-paths \
+            | xargs -n 4 -r cachix push papirus-git
 
       - name: Push
         run: |
