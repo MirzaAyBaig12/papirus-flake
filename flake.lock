@@ -19,11 +19,11 @@
     "papirus-src": {
       "flake": false,
       "locked": {
-        "lastModified": 1795306590,
-        "narHash": "sha256-rDqwXJbvP7dyNfCrC7Z/l5hr/4tnfBX5rTk3cXhlQyk=",
+        "lastModified": 1797164695,
+        "narHash": "sha256-+rmo9sLcvYQ5TTL7y/upTzlwBGSSnd0/3r3wWciPeKc=",
         "owner": "PapirusDevelopmentTeam",
         "repo": "papirus-icon-theme",
-        "rev": "626182cfe885b7eb2dbb7bcae5cde6d8d1048f2f",
+        "rev": "e37bfc3183379430e26bf46769c7e8cd715a8c10",
         "type": "github"
       },
       "original": {
